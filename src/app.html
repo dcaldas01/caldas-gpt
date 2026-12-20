@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Caldas GPT</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<div id="shade"></div>
+<aside>
+ <div class="brand"><img src="logo.png" alt="">Caldas GPT<button class="icon" id="collapse" title="Fechar barra lateral" data-i="panel"></button></div>
+ <button id="new"><i data-i="plus"></i>Nova conversa<kbd>Ctrl N</kbd></button>
+ <label class="find"><i data-i="search"></i><input id="query" type="search" placeholder="Pesquisar conversas" aria-label="Pesquisar conversas"></label>
+ <div class="caption">Recentes</div>
+ <nav id="history"></nav>
+ <div id="account">
+ <div class="row"><button id="details">Utilização restante</button><button id="refresh" title="Atualizar utilização e modelos" class="icon" data-i="refresh"></button></div>
+ <div id="providers" class="tabs"></div>
+ <div id="meters"></div>
+ </div>
+ <button id="settings"><b class="avatar">·</b><span><strong id="who">Perfil</strong><small id="plan">Definições</small></span><i data-i="settings"></i></button>
+</aside>
+<main>
+<header>
+ <button id="expand" class="icon" title="Mostrar barra lateral" data-i="panel"></button>
+ <button id="model"><span>GPT-6.4 Astra</span><i data-i="down"></i></button>
+ <div class="spacer"></div>
+ <button id="compact" title="Utilização restante" data-i="coins"><span>Limites</span></button>
+ <button class="icon" id="temp" title="Conversa temporária" data-i="temp"></button>
+ <button class="icon" id="options" title="Opções da conversa" data-i="more"></button>
+</header>
+<section id="stream" aria-live="polite"><div id="thread"></div></section>
+<div id="home">
+ <div id="intro"><img src="logo.png" alt=""><h1>Como posso ajudar?</h1><p id="subtitle" hidden>Esta conversa não fica no histórico.</p></div>
+ <div id="box">
+  <div id="attachment" hidden><i data-i="file"></i><span></span><button class="icon" data-i="close" title="Remover ficheiro"></button></div>
+  <textarea id="prompt" rows="1" maxlength="40000" placeholder="Pergunta o que quiseres..." aria-label="Mensagem"></textarea>
+  <div class="actions">
+   <button id="attach" class="icon" title="Anexar um ficheiro de texto" data-i="plus"></button>
+   <input type="file" id="file" hidden accept=".txt,.md,.csv,.json,.py,.html,.js,.css,.xml,.log,.ts,.cs,.java,.cpp,.sql">
+   <button id="effort" title="Nível de raciocínio"><i data-i="brain"></i><span>Rápido</span><i data-i="down"></i></button>
+   <div class="spacer"></div>
+   <button id="send" class="icon" data-i="send" title="Enviar mensagem"></button>
+  </div>
+ </div>
+ <div id="ideas">
+  <button data-i="pen">Escrever</button>
+  <button data-i="code">Programar</button>
+  <button data-i="bulb">Ter ideias</button>
+  <button data-i="learn">Aprender</button>
+ </div>
+</div>
+<footer>O Caldas GPT pode cometer erros. Confirma as informações importantes.</footer>
+</main>
+<div id="popup" hidden></div>
+<dialog><div class="row"><h2></h2><button class="icon" id="close" title="Fechar" data-i="close"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

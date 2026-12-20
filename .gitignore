@@ -1,0 +1,15 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+*.zip
+*.exe
+*.log
+.env*
+*.pfx
+*.key
+WebView2/
+*.WebView2/
+profile/

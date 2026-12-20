@@ -1,0 +1,49 @@
+﻿CALDAS GPT 2.1   |   Windows x64
+
+1. Fecha a versão anterior do Caldas GPT, extrai o ZIP e abre Caldas GPT.exe.
+2. Escolhe Português ou English e introduz o teu nome. Podes mudar o idioma e o nome nas Definições.
+3. Clica no modelo no topo e escolhe Codex, Claude ou Gemini. A lista é
+   carregada a partir das ferramentas oficiais instaladas no teu computador.
+   Se já tens sessão iniciada, não tens de a repetir.
+4. Em Utilização restante, escolhe um serviço ou clica no título para ver
+   todos. Só aparecem os limites que cada serviço indicar. O botão de
+   atualização volta a consultar as contas. Os tokens da última resposta
+   são uma contagem separada da quota da conta.
+
+LIGAÇÕES
+Clica no teu nome e abre Ligações. Se faltar uma sessão, inicia-a na
+ferramenta oficial correspondente. Não escrevas palavras-passe no chat.
+
+• Codex — entra na aplicação ChatGPT para Windows e abre o Codex.
+  https://chatgpt.com/download/
+• Claude — usa o Claude Code nativo atualizado. Para iniciar sessão no
+  terminal, usa claude auth login. Podes comparar os limites com /usage.
+  https://code.claude.com/docs/en/setup
+  https://code.claude.com/docs/en/costs
+• Gemini — entra com a tua conta Google no Antigravity CLI (agy login).
+  Usa a versão atual para agy models e agy usage. A aplicação consulta
+  as quotas do Antigravity. O Google AI Plus pode ter apenas quota semanal.
+  https://antigravity.google/docs/install/?tab=cli
+  https://antigravity.google/docs/plans/
+  https://antigravity.google/docs/cli/commands/usage/
+
+Antes de enviares mensagens, confirma a conta e a forma de pagamento
+nas ferramentas oficiais. Se estiverem configuradas para faturação por API,
+podem aplicar-se custos associados à tua configuração.
+O nome escolhido é local e não muda a sessão dos serviços. As conversas
+guardadas pertencem ao perfil do Windows. Ao mudar de serviço, podes abrir
+uma nova conversa para evitar enviar o contexto anterior ao novo serviço.
+Cada serviço tem as suas próprias regras de retenção de dados.
+
+SE ALGO FALHAR
+Em Definições > Ligações, escolhe o serviço e clica em Atualizar ligações.
+Se continuar a falhar, usa Copiar diagnóstico. O resumo inclui versões,
+estado da deteção e número de modelos e limites. Não inclui mensagens,
+palavras-passe, nomes, endereços de e-mail ou dados de autenticação.
+
+Dependências, se o Windows as pedir
+.NET Desktop Runtime 8 para Windows x64
+https://dotnet.microsoft.com/en-us/download/dotnet/8.0
+Microsoft Edge WebView2 Runtime
+https://developer.microsoft.com/en-us/microsoft-edge/webview2/
+
