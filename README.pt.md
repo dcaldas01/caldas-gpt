@@ -1,6 +1,6 @@
 # Caldas GPT
 
-[**Descarregar para Windows x64**](https://github.com/Dio666DaDeepWeb/caldas-gpt/releases/latest) · [**English**](README.md)
+[**Descarregar para Windows x64**](https://github.com/dcaldas01/caldas-gpt/releases/latest) · [**English**](README.md)
 
 Conversa com os modelos do Codex, Claude Code e Google Antigravity numa única aplicação para Windows. Escolhe português ou inglês, pesquisa o histórico local e consulta os limites comunicados por cada serviço.
 
@@ -8,7 +8,7 @@ Conversa com os modelos do Codex, Claude Code e Google Antigravity numa única a
 
 ## Primeiros passos
 
-1. Descarrega o ZIP para Windows na [página de versões](https://github.com/Dio666DaDeepWeb/caldas-gpt/releases/latest). Extrai os ficheiros e abre `Caldas GPT.exe`.
+1. Descarrega o ZIP para Windows na [página de versões](https://github.com/dcaldas01/caldas-gpt/releases/latest). Extrai os ficheiros e abre `Caldas GPT.exe`.
 2. Escolhe o idioma e o nome a mostrar no perfil. Podes mudar ambos nas **Definições**.
 3. Abre **Definições → Ligações** e inicia sessão na ferramenta oficial que queres usar. Só precisas de instalar as ferramentas dos serviços que escolheres.
 4. Clica no nome do modelo no topo para escolher o serviço e o modelo. Em **Utilização restante** podes consultar as quotas e as horas de renovação disponíveis.
@@ -22,6 +22,20 @@ A aplicação precisa do [.NET 8 Desktop Runtime para Windows x64](https://dotne
 | Gemini | [Antigravity CLI](https://antigravity.google/docs/install/?tab=cli) com conta Google | Testado com respostas simuladas |
 
 Os modelos disponíveis dependem da conta e da versão da ferramenta instalada. O separador Gemini mostra as [quotas do Antigravity](https://antigravity.google/docs/cli/commands/usage/). As opções GPT-6.4 Astra e GPT-6.3 Astra usam o mesmo modelo GPT-6.3 Astra.
+
+## Aplicações e ferramentas do Codex
+
+Para conversar, escreve uma pergunta sem ativar ferramentas. Para trabalhar com dados teus, escolhe um modelo do Codex e ativa apenas o que precisas para a conversa.
+
+- Em **Aplicações**, pesquisa o serviço e clica em **Ligar**. Autoriza o acesso no ChatGPT com a tua conta. Volta ao Caldas GPT, atualiza a lista e escolhe **Usar**. Se a conta já estiver ligada, basta escolher **Usar**.
+- Em **Ferramentas**, escolhe uma pasta local. Experimenta pedir “Lista os ficheiros desta pasta e resume o ficheiro notas.txt”. Podes criar ficheiros TXT, MD e CSV com nomes novos.
+- Seleciona uma janela do Windows para ler texto, premir botões e preencher campos compatíveis. O navegador integrado abre páginas HTTPS numa janela própria.
+
+A seleção de uma pasta permite listar os nomes dos ficheiros. Revê os pedidos de acesso antes de os aprovares. O modelo recebe os resultados. Ao mudar de conversa, volta a selecionar as ferramentas de que precisas.
+
+O catálogo vem do Codex e depende da tua conta, da versão instalada e das permissões de cada serviço. Só funcionam as ações que o serviço disponibiliza ao Codex. Algumas aplicações podem exigir uma interface própria. O Claude e o Gemini continuam disponíveis para conversar sem estas ferramentas.
+
+![Ferramentas da conversa](docs/tools.pt.png)
 
 ## Privacidade e ajuda
 

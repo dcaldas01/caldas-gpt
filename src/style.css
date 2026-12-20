@@ -197,3 +197,32 @@ dialog::backdrop{backdrop-filter:blur(6px)}
 .language{margin:14px 0}
 .language button{font-size:14px;padding:8px}
 @media(max-height:550px){dialog.first{padding:16px 21px}dialog.first h2{margin-top:0}dialog.first .welcome{display:none}}
+#directory{color:#c3c3cf;height:39px;padding:0 13px;flex:none}
+#work{border-radius:28px;gap:7px;color:#d9d8e6;font-size:13px;border:1px solid #ffffff15}
+#work svg{height:17px;width:17px}
+#work.on,.picked{color:var(--peach)!important;background:#ffb36b14}
+#scopes{display:flex;align-items:center;gap:6px;max-width:100%;margin-bottom:10px;overflow-x:auto}
+.chip{display:block;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;border:1px solid #ffbc8530;background:#ffb5710d;color:#ffc79f;font-size:12px;padding:5px 9px}
+.chip svg{display:inline;vertical-align:middle;margin-left:6px;height:14px;width:14px}
+.actionsList{display:grid;gap:6px;max-height:49vh;overflow:auto}
+.actionsList button{width:100%;padding:11px 9px;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.actionsList button.active{background:#ffb78b0d;color:var(--peach)}
+.actionsList button>span{display:block;flex:1;font-weight:600;min-width:0}
+.actionsList small{margin-top:4px;font-size:12px}
+.actionsList svg{color:var(--peach)}
+.actionsList button>svg:last-child{width:16px}
+dialog:has(#appResults){width:min(520px,95vw)}
+.directoryBar,.appRow{display:flex;align-items:center;gap:12px}
+.directoryBar input{min-width:0}
+#appFilters button{font-size:13px}
+#tally{padding:0 2px 6px}
+.appResults{height:clamp(110px,44vh,490px);overflow:auto;padding-right:6px}
+.appRow{padding:10px 0;border-bottom:1px solid var(--border);line-height:1.35}
+.appRow button{font-size:12.5px;background:#ffffff0b}
+.appRow button:hover{background:#ffffff1a}
+.appMark{display:grid;place-items:center;width:34px;height:34px;font-weight:600;color:#ffc295;border-radius:11px;background:#ffb97518;flex:none}
+.appText{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:14px}
+.appText small{margin-top:3px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.pending.streaming{color:var(--light);animation:none;white-space:pre-wrap;user-select:text}
+@media(max-width:565px){#work span{display:none}.actions{gap:4px}#work{padding:8px}}
+@media(max-height:650px){#directory{height:32px}.caption{margin-top:6px}#account{padding-top:2px}}

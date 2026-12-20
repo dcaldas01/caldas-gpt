@@ -1,4 +1,4 @@
-﻿CALDAS GPT 2.1   |   Windows x64
+CALDAS GPT 3.0   |   Windows x64
 
 1. Fecha a versão anterior do Caldas GPT, extrai o ZIP e abre Caldas GPT.exe.
 2. Escolhe Português ou English e introduz o teu nome. Podes mudar o idioma e o nome nas Definições.
@@ -9,6 +9,18 @@
    todos. Só aparecem os limites que cada serviço indicar. O botão de
    atualização volta a consultar as contas. Os tokens da última resposta
    são uma contagem separada da quota da conta.
+
+Aplicações e ferramentas do Codex
+
+Para conversar, escreve uma pergunta sem ativar ferramentas. Para trabalhar com dados teus, escolhe um modelo do Codex e ativa apenas o que precisas para a conversa.
+
+- Em Aplicações, pesquisa o serviço e clica em Ligar. Autoriza o acesso no ChatGPT com a tua conta. Volta ao Caldas GPT, atualiza a lista e escolhe Usar. Se a conta já estiver ligada, basta escolher Usar.
+- Em Ferramentas, escolhe uma pasta local. Experimenta pedir “Lista os ficheiros desta pasta e resume o ficheiro notas.txt”. Podes criar ficheiros TXT, MD e CSV com nomes novos.
+- Seleciona uma janela do Windows para ler texto, premir botões e preencher campos compatíveis. O navegador integrado abre páginas HTTPS numa janela própria.
+
+A seleção de uma pasta permite listar os nomes dos ficheiros. Revê os pedidos de acesso antes de os aprovares. O modelo recebe os resultados. Ao mudar de conversa, volta a selecionar as ferramentas de que precisas.
+
+O catálogo vem do Codex e depende da tua conta, da versão instalada e das permissões de cada serviço. Só funcionam as ações que o serviço disponibiliza ao Codex. Algumas aplicações podem exigir uma interface própria. O Claude e o Gemini continuam disponíveis para conversar sem estas ferramentas.
 
 LIGAÇÕES
 Clica no teu nome e abre Ligações. Se faltar uma sessão, inicia-a na
@@ -46,4 +58,3 @@ Dependências, se o Windows as pedir
 https://dotnet.microsoft.com/en-us/download/dotnet/8.0
 Microsoft Edge WebView2 Runtime
 https://developer.microsoft.com/en-us/microsoft-edge/webview2/
-

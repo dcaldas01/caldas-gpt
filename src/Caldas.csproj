@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Caldas GPT</AssemblyName>
-    <Version>2.1.0</Version>
+    <Version>3.0.0</Version>
     <RootNamespace>Caldas</RootNamespace>
     <ApplicationIcon>caldas.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -17,6 +17,7 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" />
     <EmbeddedResource Include="app.html;app.js;style.css;sky.png;logo.png;license.txt;notice.txt" />
   </ItemGroup>

@@ -1,6 +1,12 @@
 'use strict';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const icons={
+ grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+ desktop:'M3 4h18v13H3zM12 17v4m-5 0h10',
+ sliders:'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ folder:'M2 5h8l2 3h10v12H2z',
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+
  panel:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16',
  plus:'M5 12h14M12 5v14',close:'M6 6l12 12M6 18 18 6',
  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
@@ -27,6 +33,7 @@ function icon(k){
 }
 // Only translate interface strings. Never translate user data or model responses.
 const english={
+ "Aplicações":"Apps","Ferramentas":"Tools",
   "Fechar barra lateral": "Close sidebar",
   "Nova conversa": "New chat",
   "Pesquisar conversas": "Search chats",
@@ -283,7 +290,7 @@ function applyModel(){
 }
 function pickModel(k,p){
  dismiss();if(busy)return;
- selected=k;service=tab=p;applyModel();drawAccount();promptBox.focus()
+ if(service!==p)resetScope();selected=k;service=tab=p;applyModel();drawAccount();promptBox.focus()
 }
 function tabs(current,action){
  const t=el('div','tabs');
@@ -382,7 +389,7 @@ function details(){
  modal(tr('Utilização restante'),...cards,btn(refreshing?tr('A atualizar…'):tr('Atualizar agora'),()=>{refresh();details()},'','refresh'));
 }
 function diagnostic(){
- return ['Caldas GPT 2.1 · Windows x64',...allServices.map(k=>{
+ return ['Caldas GPT 3.0 · Windows x64',...allServices.map(k=>{
   const a=accounts[k];
   return [titles[k],a.version||'—',a.state,a.step||'',a.problem||'',a.models.length+tr(' modelos'),(a.usage?.windows?.filter(Boolean).length||0)+tr(' limites')].filter(Boolean).join(' · ')
  })].join('\n')
@@ -430,6 +437,144 @@ setInterval(()=>{if(!document.hidden)refresh()},300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-updated>60000)refresh()});
 window.addEventListener('focus',()=>{if(Date.now()-updated>120000)refresh()});
 const blank=(temp=false)=>({key:crypto.randomUUID(),title:tr('Nova conversa'),temp,messages:[]});
+// Per-chat capabilities are deliberately excluded from local storage.
+const lang=(pt,en)=>locale==='en-US'?en:pt;
+const scope=new Map();
+let directory=[],fetching=false,loadError=false,filterMode='all',searchText='',loaded=false;
+const workspace=(op,value='')=>post('workspace',{op,value});
+function resetScope(){
+ scope.clear();workspace('reset');paintScope();
+}
+function paintScope(){
+ const zone=$('#scopes');zone.replaceChildren();
+ for(const [key,value] of scope){
+  const b=btn(value,()=>{if(busy)return;scope.delete(key);workspace('clear',key);paintScope();resize()},'chip');
+  b.insertAdjacentHTML('beforeend',icon('close'));b.title=value;b.disabled=busy;zone.append(b)
+ }
+ zone.hidden=scope.size===0;$('#work').classList.toggle('on',scope.size>0);
+ $('#work').disabled=busy;$('#directory').disabled=busy;
+}
+function toggleScope(key,label){
+ if(!canSwitch())return;
+ if(scope.has(key)){scope.delete(key);workspace('clear',key)}
+ else scope.set(key,label);
+ paintScope();resize()
+}
+function activeProvider(){
+ if(busy){toast(tr('Espera pela resposta ou interrompe o pedido.'));return false}
+ if(service==='codex')return true;
+ confirmAction(lang('Usar o Codex?','Switch to Codex?'),lang('As ferramentas do PC e as aplicações usam o Codex. Podes continuar a conversar com o Claude e o Gemini sem ferramentas.','Computer tools and apps use Codex. Claude and Gemini remain available for chat.'),lang('Usar Codex','Use Codex'),()=>{pickModel(alias,'codex');toolPanel()});return false;
+}
+function toolPanel(){
+ if(!activeProvider())return;
+ const rows=el('div','actionsList');
+ const definitions=[
+  ['files','folder',lang('Escolher pasta','Choose folder'),lang('Listar ficheiros, ler texto e criar documentos novos.','List files, read text and create new documents.'),'pick'],
+  ['window','desktop',lang('Controlar uma janela','Control a window'),lang('Ver texto e interagir com botões e campos do Windows.','Read text and interact with Windows buttons and fields.'),'list'],
+  ['browser','globe',lang('Navegador','Browser'),lang('Abrir sites, ler páginas, clicar e preencher campos.','Visit websites, read pages, click and fill fields.'),'browser'],
+  ['apps','grid',lang('Aplicações','Apps'),lang('Gmail, GitHub e outras ligações da tua conta.','Gmail, GitHub and other connections on your account.'),'sites']
+ ];
+ for(const [k,s,title,desc,action] of definitions){
+  const on=scope.has(k);
+  let row=btn('',()=>{
+   if(k==='apps'){openDirectory();return}
+   if(on){toggleScope(k,title);toolPanel();return}
+   if(k==='browser'){toggleScope(k,title);dialog.close();promptBox.focus();return}
+   workspace(action);
+  },on?'active':'',s);
+  const c=el('span','',title);c.append(el('small','',on?scope.get(k):desc));row.append(c);
+  row.insertAdjacentHTML('beforeend',icon(on?'check':'plus'));rows.append(row)
+ }
+ if(scope.has('browser'))rows.append(btn(lang('Abrir o navegador agora','Open the browser now'),()=>{dialog.close();workspace('browser')},'link','globe'));
+ const end=el('div','row end');
+ if(scope.size)end.append(btn(lang('Só conversa','Chat only'),()=>{resetScope();dialog.close();resize()}));
+ end.append(btn(lang('Concluído','Done'),()=>{dialog.close();promptBox.focus()},'primary'));
+ modal(lang('Ferramentas','Tools'),rows,el('small','stamp',lang('Só para a conversa atual. Os dados consultados seguem para o modelo. Confirma cada ação antes de a executar.','For this chat only. Data you access goes to the model. Review actions before they run.')),end);
+}
+function pickWindow(items){
+ const box=el('div','actionsList');
+ for(const item of items)box.append(btn(item.name,()=>workspace('select',item.key),'','desktop'));
+ if(!items.length)box.append(el('p','',lang('Não encontrei janelas compatíveis.','No compatible windows found.')));
+ modal(lang('Escolher janela','Choose window'),el('small','',lang('Não escolhas janelas com dados confidenciais.','Do not choose windows containing confidential information.')),box,btn(tr('Cancelar'),toolPanel))
+}
+function refreshDirectory(){
+ if(fetching)return;
+ fetching=true;loadError=false;workspace('sites');drawDirectory()
+}
+function openDirectory(){
+ if(!canSwitch())return;
+ const bar=el('div','directoryBar'),q=el('input');q.type='search';q.id='appQuery';q.placeholder=lang('Pesquisar aplicações…','Search apps…');q.value=searchText;
+ q.oninput=()=>{searchText=q.value;drawDirectory()};
+ bar.append(q,ico('refresh',tr('Atualizar agora'),refreshDirectory));
+ const filters=el('div','tabs');filters.id='appFilters';
+ const tally=el('small');tally.id='tally';
+ const box=el('div','appResults');box.id='appResults';
+ const end=el('div','row end');
+ end.append(btn(lang('Diretório oficial','Official directory'),()=>workspace('directory')),btn(lang('Concluído','Done'),()=>{dialog.close();promptBox.focus()},'primary'));
+ modal(lang('Aplicações','Apps'),bar,filters,tally,box,end);
+ if(!loaded&&!fetching)refreshDirectory();else drawDirectory();
+ q.focus()
+}
+function drawDirectory(){
+ const box=$('#appResults');if(!box||!dialog.open)return;
+ const filters=$('#appFilters');filters.replaceChildren();
+ for(const [mode,label] of [['all',lang('Todas','All')],['connected',lang('Ligadas','Connected')],['active',lang('Em uso','In use')]]){
+  filters.append(btn(label,()=>{filterMode=mode;drawDirectory()},filterMode===mode?'active':''))
+ }
+ const needle=searchText.trim().toLowerCase();
+ const found=directory.filter(d=>(filterMode==='all'||(filterMode==='connected'?d.connected:scope.has(d.key)))&&(d.name+' '+d.publisher).toLowerCase().includes(needle));
+ $('#tally').textContent=loadError?lang('Falha ao atualizar. Verifica a sessão do Codex.','Refresh failed. Check your Codex sign-in.'):fetching?lang('A consultar o catálogo. As ligações ativas aparecem primeiro…','Loading the directory. Connected apps appear first…'):found.length.toLocaleString(locale)+' '+(found.length===1?lang('aplicação','app'):lang('aplicações','apps'))+lang(' · Atualiza depois de ligar',' · Refresh after connecting');
+ $('.directoryBar .icon').classList.toggle('spin',fetching);
+ box.replaceChildren();box.scrollTop=0;
+ let n=0;
+ function page(){
+  const until=Math.min(n+50,found.length);
+  for(;n<until;n++){
+   const d=found[n],row=el('div','appRow');
+   const mark=el('b','appMark',Array.from(d.name)[0]?.toUpperCase()||'•');
+   const info=el('div','appText',d.name);info.append(el('small','',d.publisher||d.category||(d.connected?lang('Ligada','Connected'):lang('Diretório do ChatGPT','ChatGPT directory'))));
+   const on=scope.has(d.key);
+   const name=on?lang('Remover','Remove'):d.connected?lang('Usar','Use'):d.enabled?lang('Ligar','Connect'):lang('Desativada','Disabled');
+   const b=btn(name,()=>{
+    if(!d.connected&&!on){workspace('link',d.key);return}
+    if(!activeProvider())return;
+    toggleScope(d.key,d.name);
+    if(filterMode==='active'){drawDirectory();return}
+    b.textContent=scope.has(d.key)?lang('Remover','Remove'):lang('Usar','Use');b.classList.toggle('picked',scope.has(d.key));
+   },on?'picked':'');
+   b.disabled=!d.enabled&&!on;
+   row.append(mark,info,b);box.append(row)
+  }
+  if(n<found.length){let more=btn(lang('Mostrar mais','Show more'),()=>{more.remove();page()},'link');box.append(more)}
+ }
+ page();
+ if(!found.length&&!fetching&&!loadError)box.append(el('p','state',lang('Não há aplicações nesta seleção.','No apps match this selection.')))
+}
+function eventFromWorkspace(m){
+ if(m.picked){
+  scope.set(m.picked,m.label);paintScope();resize();dialog.close();promptBox.focus();return true
+ }
+ if(m.windows){pickWindow(m.windows);return true}
+ if(m.sites){
+  fetching=!!m.partial;loadError=!!m.sitesError;loaded=!fetching&&!loadError;
+  if(!loadError){
+   const rank=d=>['gmail','github'].includes(d.name.toLowerCase())?-2:d.connected?-1:0;
+   directory=m.sites.sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,locale));
+   if(!m.partial)for(const key of scope.keys())if(key.startsWith('app:')&&!directory.some(x=>x.key===key&&x.connected))scope.delete(key);
+   paintScope()
+  }
+  drawDirectory();return true
+ }
+ if(m.progress||m.stream){
+  const p=$('#thread .pending');if(p){
+   p.textContent=m.progress||m.stream;p.classList.toggle('streaming',!!m.stream);
+   const s=$('#stream');if(s.scrollHeight-s.scrollTop-s.clientHeight<170)s.scrollTop=s.scrollHeight;
+  }return true
+ }
+ return false
+}
+$('#work').onclick=toolPanel;$('#directory').onclick=openDirectory;
+
 let chats=read('chats',[]),current=blank(),busy=false,err='',attachment=null,previous=null;
 function save(){
  if(!current.temp&&current.messages.length){
@@ -446,7 +591,7 @@ function change(c){
  openChat(c)
 }
 function openChat(c){
- current=c;err='';$('#query').value='';promptBox.value='';setFile(null);
+ resetScope();current=c;err='';$('#query').value='';promptBox.value='';setFile(null);
  if(narrow.matches)collapse(true);
  $('#temp').classList.toggle('on',!!c.temp);$('#temp').title=c.temp?tr('Sair da conversa temporária'):tr('Conversa temporária');
  $('#subtitle').hidden=!c.temp;$('h1').textContent=c.temp?tr('Conversa temporária'):tr('Como posso ajudar?');
@@ -484,7 +629,7 @@ function options(anchor,c){
 }
 $('#options').onclick=()=>options($('#options'),current);
 function settings(){
- modal(tr('Definições'),languages(),el('b','',profileName),btn(tr('Alterar nome'),chooseName,'','pen'),btn(tr('Ligações'),()=>connectPanel(service),'','settings'),el('p','',tr('As mensagens, o contexto e os anexos seguem para o serviço escolhido através da ferramenta oficial. As conversas temporárias ficam fora do histórico local do Caldas GPT. Cada serviço aplica as suas próprias regras de retenção.')),
+ modal(tr('Definições'),languages(),el('b','',profileName),btn(tr('Alterar nome'),chooseName,'','pen'),btn(tr('Ligações'),()=>connectPanel(service),'','settings'),btn(tr('Aplicações'),openDirectory,'','grid'),btn(tr('Ferramentas'),toolPanel,'','sliders'),el('p','',tr('As mensagens, o contexto e os anexos seguem para o serviço escolhido através da ferramenta oficial. As conversas temporárias ficam fora do histórico local do Caldas GPT. Cada serviço aplica as suas próprias regras de retenção.')),
  btn(tr('Utilização restante'),details,'','coins'),
  btn(tr('Licenças'),()=>post('license'),'','file'),
  btn(tr('Apagar histórico local'),()=>{
@@ -541,13 +686,13 @@ function render(){
  }else if(messages.at(-1)?.role==='user'){
   let a=el('article','error',err||tr('Pedido interrompido.'));a.append(btn(tr('Tentar novamente'),ask,'','refresh'));thread.append(a)
  }
- $('#model').disabled=busy;$('#effort').disabled=busy;
+ paintScope();$('#model').disabled=busy;$('#effort').disabled=busy;
  $('#send').innerHTML=icon(busy?'stop':'send');$('#send').title=busy?tr('Parar resposta'):tr('Enviar mensagem');$('#send').setAttribute('aria-label',$('#send').title);
  requestAnimationFrame(()=>$('#stream').scrollTop=$('#stream').scrollHeight)
 }
 function resize(){
  promptBox.style.height='auto';promptBox.style.height=promptBox.scrollHeight+'px';
- document.body.classList.toggle('writing',promptBox.scrollHeight>68||!!attachment)
+ document.body.classList.toggle('writing',promptBox.scrollHeight>68||!!attachment||(scope.size>0&&innerHeight<590))
 }
 promptBox.oninput=resize;
 function setFile(f){
@@ -594,7 +739,7 @@ function ask(approved=false){
   if(total>220000&&messages.length)break;
   messages.unshift(m)
  }
- post('ask',{messages,model:id(),effort,service})
+ post('ask',{messages,model:id(),effort,service,tools:service==='codex'?[...scope.keys()]:[]})
 }
 $('#send').onclick=send;
 promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send()}};
@@ -606,6 +751,7 @@ document.onkeydown=e=>{
 };
 chrome.webview.addEventListener('message',e=>{
  const m=e.data;
+ if(eventFromWorkspace(m))return;
  if(m.toast)return toast(tr(m.toast));
  if(m.license){const t=el('div','',m.license);t.style.whiteSpace='pre-wrap';t.style.userSelect='text';modal(tr('Licenças'),t);return}
  if(m.complete){refreshing=false;updated=Date.now();$('#refresh').classList.remove('spin');drawAccount();return}

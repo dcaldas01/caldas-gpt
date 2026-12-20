@@ -14,6 +14,7 @@
  <div class="brand"><img src="logo.png" alt="">Caldas GPT<button class="icon" id="collapse" title="Fechar barra lateral" data-i="panel"></button></div>
  <button id="new"><i data-i="plus"></i>Nova conversa<kbd>Ctrl N</kbd></button>
  <label class="find"><i data-i="search"></i><input id="query" type="search" placeholder="Pesquisar conversas" aria-label="Pesquisar conversas"></label>
+ <button class="appsButton" id="directory" data-i="grid">Aplicações</button>
  <div class="caption">Recentes</div>
  <nav id="history"></nav>
  <div id="account">
@@ -36,12 +37,14 @@
 <div id="home">
  <div id="intro"><img src="logo.png" alt=""><h1>Como posso ajudar?</h1><p id="subtitle" hidden>Esta conversa não fica no histórico.</p></div>
  <div id="box">
+  <div id="scopes" hidden></div>
   <div id="attachment" hidden><i data-i="file"></i><span></span><button class="icon" data-i="close" title="Remover ficheiro"></button></div>
   <textarea id="prompt" rows="1" maxlength="40000" placeholder="Pergunta o que quiseres..." aria-label="Mensagem"></textarea>
   <div class="actions">
    <button id="attach" class="icon" title="Anexar um ficheiro de texto" data-i="plus"></button>
    <input type="file" id="file" hidden accept=".txt,.md,.csv,.json,.py,.html,.js,.css,.xml,.log,.ts,.cs,.java,.cpp,.sql">
    <button id="effort" title="Nível de raciocínio"><i data-i="brain"></i><span>Rápido</span><i data-i="down"></i></button>
+   <button id="work" data-i="sliders" title="Ferramentas"><span>Ferramentas</span></button>
    <div class="spacer"></div>
    <button id="send" class="icon" data-i="send" title="Enviar mensagem"></button>
   </div>
