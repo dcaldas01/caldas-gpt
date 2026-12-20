@@ -1,4 +1,4 @@
-CALDAS GPT 3.0   |   Windows x64
+CALDAS GPT 3.1   |   Windows x64
 
 1. Close any earlier version, extract the ZIP and open Caldas GPT.exe.
 2. Select English or Português and enter a display name. To change either
@@ -9,17 +9,25 @@ CALDAS GPT 3.0   |   Windows x64
    Use the refresh button to update the numbers. Token counts for the last
    response are separate from account limits.
 
-Codex apps and tools
+Apps and tools
 
-For everyday chat, just ask a question. To work with your data, select a Codex model and turn on the tools you need for this conversation.
+Choose Codex, Claude or Gemini. In Tools, enable only what you need for this conversation. Claude and Gemini can use local tools even when Codex is not installed.
 
-- In Apps, search for a service and choose Connect. Authorize access in ChatGPT with your own account. Return to Caldas GPT, refresh the list and choose Use. For an existing connection, just choose Use.
-- In Tools, select a local folder. Try asking “List the files here and summarize notes.txt”. You can also create new TXT, MD and CSV files without overwriting existing ones.
+- Choose a folder and ask “List the files here and summarize notes.txt”. You can also create new TXT, MD and CSV files.
 - Select a Windows application window to read text, press buttons and fill supported fields. The built-in browser opens HTTPS pages in its own window.
+- In Apps, search for a service and choose Connect. Authorize access in ChatGPT, return to Caldas GPT, refresh the list and choose Use. For an existing connection, just choose Use.
 
-Selecting a folder allows the model to list file names. Review access requests before approving them. Results go to the model. Select the tools again when you switch conversations.
+The ChatGPT directory and connections require an active Codex sign-in on your PC. Your selected model receives results from actions you approve. Choosing a folder allows file names to be listed. Select tools again when switching conversations or providers. Account permissions and actions available to Codex vary by app. Multi-step tasks can use several model calls.
 
-The directory comes from Codex and depends on your account, installed version and permissions. Only actions available to Codex are supported. Some apps may require their own interface. Claude and Gemini remain available for chat without these tools.
+Updates
+
+If you use an earlier version, install 3.1 manually. From 3.1 onwards, the app checks GitHub on startup and every six hours while running. You can also use Settings → Check for updates.
+
+- Update downloads and verifies the latest stable ZIP, backs up the old executable and restarts the app. Save drafts and export temporary chats before updating.
+- Not now postpones the prompt until you reopen the app.
+- Skip this version dismisses this release only. Manual checks remain available.
+
+Run the app without administrator privileges from a writable folder. Your profile and saved chats remain on this PC. If installation fails, extract the new ZIP manually.
 
 CONNECTIONS
 Click your profile, then Connections. Sign in through the official tool

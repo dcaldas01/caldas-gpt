@@ -131,7 +131,9 @@ sealed partial class Chat : Form
         try{
             using var doc=JsonDocument.Parse(e.WebMessageAsJson);
             var root=doc.RootElement;
+            if(installing)return;
             switch(root.GetProperty("type").GetString()){
+                case "updates": await Updates(root);break;
                 case "workspace": if(active==null)await ConfigureWorkspace(root);break;
                 case "refresh": await RefreshAll(); break;
                 case "connect": await Connect(root.GetProperty("service").GetString(),root.GetProperty("help").GetBoolean());break;

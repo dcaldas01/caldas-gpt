@@ -226,3 +226,9 @@ dialog:has(#appResults){width:min(520px,95vw)}
 .pending.streaming{color:var(--light);animation:none;white-space:pre-wrap;user-select:text}
 @media(max-width:565px){#work span{display:none}.actions{gap:4px}#work{padding:8px}}
 @media(max-height:650px){#directory{height:32px}.caption{margin-top:6px}#account{padding-top:2px}}
+.releaseCard{display:flex;align-items:center;gap:14px;padding:13px 15px;border:1px solid #ffb47c33;background:linear-gradient(115deg,#3b2b2b,#211f2c);border-radius:14px;font-weight:600}
+.releaseCard img{width:48px;height:48px}
+.releaseCard small{display:block;color:#ccccd5;font-weight:400}
+.updateButtons{flex-wrap:wrap;font-size:13px}
+.updateButtons .skipVersion{color:#babac5;margin-right:auto;padding-left:4px}
+.updateProgress{width:100%;accent-color:var(--peach)}

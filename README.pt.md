@@ -23,19 +23,27 @@ A aplicação precisa do [.NET 8 Desktop Runtime para Windows x64](https://dotne
 
 Os modelos disponíveis dependem da conta e da versão da ferramenta instalada. O separador Gemini mostra as [quotas do Antigravity](https://antigravity.google/docs/cli/commands/usage/). As opções GPT-6.4 Astra e GPT-6.3 Astra usam o mesmo modelo GPT-6.3 Astra.
 
-## Aplicações e ferramentas do Codex
+## Aplicações e ferramentas
 
-Para conversar, escreve uma pergunta sem ativar ferramentas. Para trabalhar com dados teus, escolhe um modelo do Codex e ativa apenas o que precisas para a conversa.
+Escolhe Codex, Claude ou Gemini. Em **Ferramentas**, ativa apenas o que precisas para a conversa. As ferramentas locais funcionam com o Claude e o Gemini mesmo sem o Codex instalado.
 
-- Em **Aplicações**, pesquisa o serviço e clica em **Ligar**. Autoriza o acesso no ChatGPT com a tua conta. Volta ao Caldas GPT, atualiza a lista e escolhe **Usar**. Se a conta já estiver ligada, basta escolher **Usar**.
-- Em **Ferramentas**, escolhe uma pasta local. Experimenta pedir “Lista os ficheiros desta pasta e resume o ficheiro notas.txt”. Podes criar ficheiros TXT, MD e CSV com nomes novos.
-- Seleciona uma janela do Windows para ler texto, premir botões e preencher campos compatíveis. O navegador integrado abre páginas HTTPS numa janela própria.
+- Escolhe uma pasta e pede “Lista os ficheiros desta pasta e resume notas.txt”. Também podes criar novos ficheiros TXT, MD e CSV.
+- Escolhe uma janela do Windows para ler texto, premir botões e preencher campos compatíveis. O navegador integrado abre páginas HTTPS numa janela própria.
+- Em **Aplicações**, procura um serviço e escolhe **Ligar**. Autoriza o acesso no ChatGPT. Regressa ao Caldas GPT, atualiza a lista e escolhe **Usar**. Se a conta já estiver ligada, basta escolher **Usar**.
 
-A seleção de uma pasta permite listar os nomes dos ficheiros. Revê os pedidos de acesso antes de os aprovares. O modelo recebe os resultados. Ao mudar de conversa, volta a selecionar as ferramentas de que precisas.
-
-O catálogo vem do Codex e depende da tua conta, da versão instalada e das permissões de cada serviço. Só funcionam as ações que o serviço disponibiliza ao Codex. Algumas aplicações podem exigir uma interface própria. O Claude e o Gemini continuam disponíveis para conversar sem estas ferramentas.
+O catálogo e as ligações do ChatGPT precisam de uma sessão ativa do Codex no PC. O modelo escolhido recebe os resultados das ações que autorizares. A seleção de uma pasta permite listar os nomes dos ficheiros. Ao mudar de serviço ou de conversa, volta a selecionar as ferramentas necessárias. A disponibilidade depende das permissões da conta e das ações que cada aplicação disponibiliza ao Codex. Uma tarefa com várias ações pode consumir várias chamadas ao modelo.
 
 ![Ferramentas da conversa](docs/tools.pt.png)
+
+## Atualizações
+
+Se tens uma versão anterior à 3.1, instala a 3.1 manualmente. A partir daí, a aplicação consulta o GitHub ao abrir e de seis em seis horas enquanto estiver aberta. Também podes usar **Definições → Procurar atualizações**.
+
+- **Atualizar** descarrega e verifica o ZIP da última versão estável, guarda uma cópia do executável anterior e reinicia a aplicação. Guarda os rascunhos e exporta as conversas temporárias antes de atualizar.
+- **Agora não** adia o aviso até voltares a abrir a aplicação.
+- **Ignorar esta versão** dispensa o aviso apenas para essa versão. A procura manual continua disponível.
+
+Usa uma pasta onde possas escrever, sem executar como administrador. O histórico guardado e o perfil ficam no PC. Se a instalação falhar, extrai o ZIP da versão nova manualmente.
 
 ## Privacidade e ajuda
 

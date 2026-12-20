@@ -256,7 +256,7 @@ document.addEventListener('pointerdown',e=>{if(!pop.contains(e.target)&&!pop.anc
 window.onresize=dismiss;
 function modal(title,...parts){dismiss();$('h2').textContent=title;content.replaceChildren(...parts);if(!dialog.open)dialog.showModal()}
 $('#close').onclick=()=>dialog.close();
-dialog.onclick=e=>{if(profileName&&e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
+dialog.onclick=e=>{if(!downloading&&profileName&&e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
 function confirmAction(title,question,ok,fn,field){
  let end=el('div','row end');
  const submit=()=>{dialog.close();fn()};
@@ -389,7 +389,7 @@ function details(){
  modal(tr('Utilização restante'),...cards,btn(refreshing?tr('A atualizar…'):tr('Atualizar agora'),()=>{refresh();details()},'','refresh'));
 }
 function diagnostic(){
- return ['Caldas GPT 3.0 · Windows x64',...allServices.map(k=>{
+ return ['Caldas GPT 3.1 · Windows x64',...allServices.map(k=>{
   const a=accounts[k];
   return [titles[k],a.version||'—',a.state,a.step||'',a.problem||'',a.models.length+tr(' modelos'),(a.usage?.windows?.filter(Boolean).length||0)+tr(' limites')].filter(Boolean).join(' · ')
  })].join('\n')
@@ -460,13 +460,8 @@ function toggleScope(key,label){
  else scope.set(key,label);
  paintScope();resize()
 }
-function activeProvider(){
- if(busy){toast(tr('Espera pela resposta ou interrompe o pedido.'));return false}
- if(service==='codex')return true;
- confirmAction(lang('Usar o Codex?','Switch to Codex?'),lang('As ferramentas do PC e as aplicações usam o Codex. Podes continuar a conversar com o Claude e o Gemini sem ferramentas.','Computer tools and apps use Codex. Claude and Gemini remain available for chat.'),lang('Usar Codex','Use Codex'),()=>{pickModel(alias,'codex');toolPanel()});return false;
-}
 function toolPanel(){
- if(!activeProvider())return;
+ if(!canSwitch())return;
  const rows=el('div','actionsList');
  const definitions=[
   ['files','folder',lang('Escolher pasta','Choose folder'),lang('Listar ficheiros, ler texto e criar documentos novos.','List files, read text and create new documents.'),'pick'],
@@ -489,7 +484,7 @@ function toolPanel(){
  const end=el('div','row end');
  if(scope.size)end.append(btn(lang('Só conversa','Chat only'),()=>{resetScope();dialog.close();resize()}));
  end.append(btn(lang('Concluído','Done'),()=>{dialog.close();promptBox.focus()},'primary'));
- modal(lang('Ferramentas','Tools'),rows,el('small','stamp',lang('Só para a conversa atual. Os dados consultados seguem para o modelo. Confirma cada ação antes de a executar.','For this chat only. Data you access goes to the model. Review actions before they run.')),end);
+ modal(lang('Ferramentas','Tools'),rows,el('small','stamp',labels[service]+lang(' recebe os resultados nesta conversa. Escolher uma pasta permite listar os nomes dos ficheiros. Revê os pedidos de acesso.',' receives results in this chat. Choosing a folder allows file names to be listed. Review access requests.')),end);
 }
 function pickWindow(items){
  const box=el('div','actionsList');
@@ -511,7 +506,7 @@ function openDirectory(){
  const box=el('div','appResults');box.id='appResults';
  const end=el('div','row end');
  end.append(btn(lang('Diretório oficial','Official directory'),()=>workspace('directory')),btn(lang('Concluído','Done'),()=>{dialog.close();promptBox.focus()},'primary'));
- modal(lang('Aplicações','Apps'),bar,filters,tally,box,end);
+ modal(lang('Aplicações','Apps'),el('small','stamp',lang('Ligações do ChatGPT via Codex. Os resultados aprovados seguem para ','ChatGPT connections via Codex. Approved results go to ')+labels[service]+'.'),bar,filters,tally,box,end);
  if(!loaded&&!fetching)refreshDirectory();else drawDirectory();
  q.focus()
 }
@@ -537,7 +532,7 @@ function drawDirectory(){
    const name=on?lang('Remover','Remove'):d.connected?lang('Usar','Use'):d.enabled?lang('Ligar','Connect'):lang('Desativada','Disabled');
    const b=btn(name,()=>{
     if(!d.connected&&!on){workspace('link',d.key);return}
-    if(!activeProvider())return;
+    if(!canSwitch())return;
     toggleScope(d.key,d.name);
     if(filterMode==='active'){drawDirectory();return}
     b.textContent=scope.has(d.key)?lang('Remover','Remove'):lang('Usar','Use');b.classList.toggle('picked',scope.has(d.key));
@@ -631,6 +626,7 @@ $('#options').onclick=()=>options($('#options'),current);
 function settings(){
  modal(tr('Definições'),languages(),el('b','',profileName),btn(tr('Alterar nome'),chooseName,'','pen'),btn(tr('Ligações'),()=>connectPanel(service),'','settings'),btn(tr('Aplicações'),openDirectory,'','grid'),btn(tr('Ferramentas'),toolPanel,'','sliders'),el('p','',tr('As mensagens, o contexto e os anexos seguem para o serviço escolhido através da ferramenta oficial. As conversas temporárias ficam fora do histórico local do Caldas GPT. Cada serviço aplica as suas próprias regras de retenção.')),
  btn(tr('Utilização restante'),details,'','coins'),
+ btn(lang('Procurar atualizações','Check for updates'),()=>checkUpdates(true),'','refresh'),
  btn(tr('Licenças'),()=>post('license'),'','file'),
  btn(tr('Apagar histórico local'),()=>{
   if(!canSwitch())return;
@@ -739,7 +735,7 @@ function ask(approved=false){
   if(total>220000&&messages.length)break;
   messages.unshift(m)
  }
- post('ask',{messages,model:id(),effort,service,tools:service==='codex'?[...scope.keys()]:[]})
+ post('ask',{messages,model:id(),effort,service,tools:[...scope.keys()]})
 }
 $('#send').onclick=send;
 promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send()}};
@@ -751,6 +747,7 @@ document.onkeydown=e=>{
 };
 chrome.webview.addEventListener('message',e=>{
  const m=e.data;
+ if(m.update)return updateEvent(m);
  if(eventFromWorkspace(m))return;
  if(m.toast)return toast(tr(m.toast));
  if(m.license){const t=el('div','',m.license);t.style.whiteSpace='pre-wrap';t.style.userSelect='text';modal(tr('Licenças'),t);return}
@@ -779,6 +776,67 @@ chrome.webview.addEventListener('message',e=>{
   if(previous){current.messages.push(previous);toast(err)}
  }
  previous=null;
- render();setTimeout(refresh,1200)
+ render();setTimeout(refresh,1200);setTimeout(offerUpdate,500)
 });
+let waitingUpdate=null,seenVersion='',manualUpdate=false,downloading=false;
+function checkUpdates(manual=false){
+ if(manual){
+  if(!canSwitch())return;
+  manualUpdate=true;
+  modal(lang('Atualizações','Updates'),el('p','',lang('A consultar o GitHub…','Checking GitHub…')))
+ }
+ post('updates',{op:manual?'check':'auto'})
+}
+function startUpdates(){
+ checkUpdates();
+ setInterval(()=>checkUpdates(),6*60*60*1000);
+ dialog.addEventListener('close',()=>setTimeout(offerUpdate,80));
+ dialog.addEventListener('cancel',e=>{if(downloading)e.preventDefault()});
+}
+function offerUpdate(manual=false){
+ const item=waitingUpdate;
+ if(!item||!profileName||busy||downloading)return;
+ if(!manual&&(dialog.open||document.hidden||promptBox.value||attachment||current.temp||!pop.hidden))return;
+ waitingUpdate=null;seenVersion=item.version;
+ const buttons=el('div','row end updateButtons');
+ const skip=btn(lang('Ignorar esta versão','Skip this version'),()=>{write('ignoredRelease',item.version);dialog.close()},'skipVersion');
+ const later=btn(lang('Agora não','Not now'),()=>dialog.close());
+ const install=btn(lang('Atualizar','Update'),()=>{
+  if(!canSwitch())return;
+  downloading=true;$('#close').disabled=true;
+  modal(lang('A atualizar o Caldas GPT','Updating Caldas GPT'),el('p','',lang('A descarregar e verificar a versão ','Downloading and verifying version ')+item.version+'…'),el('progress','updateProgress'));
+  post('updates',{op:'install',version:item.version})
+ },'primary');
+ buttons.append(skip,later,install);
+ const card=el('div','releaseCard');
+ const logo=el('img');logo.src='logo.png';logo.alt='';
+ const title=el('div','', 'Caldas GPT '+item.version);
+ title.append(el('small','',lang('Versão instalada ','Installed version ')+item.current));
+ card.append(logo,title);
+ const note=lang('Queres atualizar agora? A aplicação vai reiniciar. O perfil e as conversas guardadas ficam neste PC.','Update now? The app will restart. Your profile and saved chats will stay on this PC.');
+ const warning=current.temp||promptBox.value||attachment?lang(' A conversa temporária e os rascunhos serão perdidos.',' Temporary chat and drafts will be lost.'):'';
+ modal(lang('Nova atualização disponível','New update available'),card,el('p','',note+warning),btn(lang('Ver novidades no GitHub','View release notes on GitHub'),()=>post('updates',{op:'page'}),'link'),buttons);
+ later.focus()
+}
+function updateEvent(m){
+ if(m.update==='checking')return;
+ const manual=m.manual||manualUpdate;
+ manualUpdate=false;
+ if(m.update==='failed'){
+  downloading=false;$('#close').disabled=false;
+  modal(lang('Atualização interrompida','Update stopped'),el('p','',lang('Não foi possível instalar a atualização. Tenta novamente ou descarrega o ZIP do GitHub e extrai-o para uma pasta com permissão de escrita.','Could not install this update. Retry or download the ZIP from GitHub and extract it to a writable folder.')),btn(lang('Abrir o GitHub','Open GitHub'),()=>post('updates',{op:'page'}),'link'));return
+ }
+ if(m.update==='available'){
+  if(!manual&&(m.version===seenVersion||read('ignoredRelease','')===m.version))return;
+  waitingUpdate=m;offerUpdate(manual);return
+ }
+ waitingUpdate=null;
+ if(!manual)return;
+ const offline=m.update==='offline';
+ modal(lang('Atualizações','Updates'),el('p','',offline?lang('Não foi possível verificar as atualizações. Confirma a ligação e tenta novamente.','Could not check for updates. Check your connection and try again.'):lang('Tens a versão mais recente do Caldas GPT.','Caldas GPT is up to date.')+' · '+m.current),
+  btn(lang('Ver versões no GitHub','View releases on GitHub'),()=>post('updates',{op:'page'}),'link'))
+}
 historyList();if(profileName){refresh();promptBox.focus()}else chooseName();
+startUpdates();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)offerUpdate()});
+promptBox.addEventListener('blur',()=>setTimeout(offerUpdate,500));
